@@ -208,14 +208,14 @@
                         android:textColor="#424242"
                         android:textSize="14sp" />
 
-                    <!-- Gambar Placeholder QR Code -->
+                    <!-- Gambar QR Code -->
                     <ImageView
+                        android:id="@+id/ivQrCode"
                         android:layout_width="200dp"
                         android:layout_height="200dp"
                         android:layout_marginVertical="12dp"
                         android:background="#EEEEEE"
-                        android:src="@drawable/ic_search"
-                        app:tint="#BDBDBD" />
+                        android:scaleType="fitCenter" />
 
                     <TextView
                         android:id="@+id/tvWaktuQRIS"

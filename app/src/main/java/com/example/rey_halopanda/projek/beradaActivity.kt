@@ -39,7 +39,7 @@ class beradaActivity : AppCompatActivity() {
                 R.id.nav_home      -> HomeFragment()
                 R.id.nav_kategori  -> KategoriFragment()
                 R.id.nav_transaksi -> TransaksiFragment()
-                R.id.nav_chat      -> ChatFragment()
+                R.id.nav_camera    -> CameraCaptureFragment()
                 R.id.nav_akun      -> ProfilDeveloperFragment()
                 else -> HomeFragment()
             }

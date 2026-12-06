@@ -3,6 +3,8 @@ package com.example.rey_halopanda.projek
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,10 +12,13 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import com.example.rey_halopanda.R
 import com.example.rey_halopanda.databinding.FragmentPembayaranBinding
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 
 class PembayaranFragment : Fragment() {
 
@@ -57,6 +62,7 @@ class PembayaranFragment : Fragment() {
                 binding.rbQRIS.id -> {
                     binding.layoutQRIS.visibility = View.VISIBLE
                     binding.btnKonfirmasiBayar.text = "Cek Status QRIS"
+                    generateQrisCode(totalTagihan)
                 }
                 binding.rbCOD.id -> {
                     binding.layoutCOD.visibility = View.VISIBLE
@@ -91,6 +97,26 @@ class PembayaranFragment : Fragment() {
         }
     }
 
+    private fun generateQrisCode(totalTagihan: String) {
+        try {
+            val qrisData = "HALOPANDA-QRIS-${System.currentTimeMillis()}-$totalTagihan"
+            val writer = QRCodeWriter()
+            val bitMatrix = writer.encode(qrisData, BarcodeFormat.QR_CODE, 500, 500)
+            val width = bitMatrix.width
+            val height = bitMatrix.height
+            val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)
+            for (x in 0 until width) {
+                for (y in 0 until height) {
+                    bmp.setPixel(x, y, if (bitMatrix.get(x, y)) Color.BLACK else Color.WHITE)
+                }
+            }
+            binding.ivQrCode.setImageBitmap(bmp)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(requireContext(), "Gagal membuat QRIS: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun tampilkanDialogSukses() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Pesanan Berhasil")
@@ -108,7 +134,7 @@ class PembayaranFragment : Fragment() {
                 bottomNav.selectedItemId = R.id.nav_home // Pindah ke tab Home
 
                 // Hapus history fragment agar tidak bisa back ke halaman pembayaran
-                parentFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                parentFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
             }
             .setCancelable(false)
             .show()

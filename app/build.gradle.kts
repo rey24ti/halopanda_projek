@@ -78,6 +78,13 @@ dependencies {
     // === GLIDE (untuk load gambar dari URL) ===
     implementation("com.github.bumptech.glide:glide:4.16.0")
 
+    // === CAMERA X & ZXING & ML KIT ===
+    implementation("com.google.zxing:core:3.5.2")
+    implementation("androidx.camera:camera-camera2:1.3.3")
+    implementation("androidx.camera:camera-lifecycle:1.3.3")
+    implementation("androidx.camera:camera-view:1.3.3")
+    implementation("com.google.mlkit:barcode-scanning:17.2.0")
+
     implementation(platform("io.github.jan-tennert.supabase:bom:3.0.0"))
     // Modul Supabase
     implementation("io.github.jan-tennert.supabase:postgrest-kt")
