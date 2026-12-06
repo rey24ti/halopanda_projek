@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:gravity="center_horizontal">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        app:boxBackgroundMode="outline"
+        app:cornerRadius="8dp">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etQrInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Masukkan Teks / Kode Voucher / ID"
+            android:inputType="text" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnGenerate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:text="Buat QR Code"
+        app:cornerRadius="8dp" />
+
+    <ImageView
+        android:id="@+id/ivQrResult"
+        android:layout_width="300dp"
+        android:layout_height="300dp"
+        android:background="#F0F0F0"
+        android:contentDescription="Hasil QR Code"
+        android:scaleType="fitCenter" />
+
+</LinearLayout>
