@@ -42,18 +42,35 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
             android:text="Dikirim ke Rumah Budi"
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@+id/ivCart"
+            app:layout_constraintEnd_toStartOf="@+id/ivWishlist"
             app:layout_constraintStart_toEndOf="@+id/ivLocation"
             app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Ikon Wishlist / Favorit (Di Samping Kiri Keranjang) -->
+        <ImageView
+            android:id="@+id/ivWishlist"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="14dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Wishlist Favorit"
+            android:src="@drawable/ic_favorite"
+            app:layout_constraintBottom_toBottomOf="@+id/tvLocation"
+            app:layout_constraintEnd_toStartOf="@+id/ivCart"
+            app:layout_constraintTop_toTopOf="@+id/tvLocation"
+            app:tint="#FFFFFF" />
 
         <ImageView
             android:id="@+id/ivCart"
             android:layout_width="24dp"
             android:layout_height="24dp"
+            android:layout_marginEnd="14dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_cart"
             app:layout_constraintBottom_toBottomOf="@+id/tvLocation"
             app:layout_constraintEnd_toStartOf="@+id/ivNotif"
@@ -64,7 +81,7 @@
             android:id="@+id/ivNotif"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:layout_marginStart="16dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_notifications"
             app:layout_constraintBottom_toBottomOf="@+id/tvLocation"
             app:layout_constraintEnd_toEndOf="parent"
@@ -319,6 +336,8 @@
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="12dp">
+
+
 
                         <ImageView
                             android:layout_width="36dp"

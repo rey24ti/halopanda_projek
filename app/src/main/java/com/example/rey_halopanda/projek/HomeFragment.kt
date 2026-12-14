@@ -34,33 +34,38 @@ class HomeFragment : Fragment() {
         rvProduk    = view.findViewById(R.id.rvProduk)
 
         val etSearch = view.findViewById<EditText>(R.id.etSearch)
+        val ivWishlist = view.findViewById<ImageView>(R.id.ivWishlist)
         val ivCart = view.findViewById<ImageView>(R.id.ivCart)
         val ivNotif = view.findViewById<ImageView>(R.id.ivNotif)
         val btnMenuKalkulator = view.findViewById<View>(R.id.btnMenuKalkulator)
 
         // ================== AKSI PENCARIAN (1 KLIK) ==================
         etSearch.setOnClickListener {
-            val fragment = PencarianFragment()
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
+                .replace(R.id.fragment_container, PencarianFragment())
                 .addToBackStack(null)
                 .commit()
         }
 
         etSearch.setOnEditorActionListener { _, _, _ ->
-            val fragment = PencarianFragment()
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
+                .replace(R.id.fragment_container, PencarianFragment())
                 .addToBackStack(null)
                 .commit()
             true
         }
 
-        // ================== AKSI IKON ==================
-        ivCart.setOnClickListener {
-            val fragment = KeranjangFragment()
+        // ================== AKSI IKON HEADER ==================
+        ivWishlist?.setOnClickListener {
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
+                .replace(R.id.fragment_container, WishlistFragment())
+                .addToBackStack(null)
+                .commit()
+        }
+
+        ivCart.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, KeranjangFragment())
                 .addToBackStack(null)
                 .commit()
         }
@@ -70,9 +75,8 @@ class HomeFragment : Fragment() {
         }
 
         btnMenuKalkulator.setOnClickListener {
-            val fragment = KalkulatorFragment()
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
+                .replace(R.id.fragment_container, KalkulatorFragment())
                 .addToBackStack(null)
                 .commit()
         }
@@ -80,16 +84,15 @@ class HomeFragment : Fragment() {
         val btnMenuTukang = view.findViewById<LinearLayout>(R.id.btnMenuTukang)
         btnMenuTukang.setOnClickListener {
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, PencarianTukangFragment()) // Sesuaikan R.id.fragment_container dengan ID yang dipakai btnMenuKalkulator
+                .replace(R.id.fragment_container, PencarianTukangFragment())
                 .addToBackStack(null)
                 .commit()
         }
 
         val btnMenuSewaTruk = view.findViewById<LinearLayout>(R.id.btnMenuSewaTruk)
         btnMenuSewaTruk.setOnClickListener {
-            // Pindah ke SewaTrukFragment
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, SewaTrukFragment()) // Sesuaikan ID container Anda
+                .replace(R.id.fragment_container, SewaTrukFragment())
                 .addToBackStack(null)
                 .commit()
         }
@@ -154,7 +157,6 @@ class HomeFragment : Fragment() {
         )
         rvFlashSale.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
 
-        // 🔥 SUDAH DIGANTI MENJADI MaterialAdapter 🔥
         rvFlashSale.adapter = MaterialAdapter(listFlashSale) { produk ->
             CartManager.tambahKeKeranjang(produk)
             Toast.makeText(requireContext(), "${produk.nama} masuk keranjang!", Toast.LENGTH_SHORT).show()
@@ -208,7 +210,6 @@ class HomeFragment : Fragment() {
         )
         rvProduk.layoutManager = GridLayoutManager(requireContext(), 2)
 
-        // 🔥 SUDAH DIGANTI MENJADI MaterialAdapter 🔥
         rvProduk.adapter = MaterialAdapter(listProduk) { produk ->
             CartManager.tambahKeKeranjang(produk)
             Toast.makeText(requireContext(), "${produk.nama} masuk keranjang!", Toast.LENGTH_SHORT).show()
