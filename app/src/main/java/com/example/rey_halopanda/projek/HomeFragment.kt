@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
@@ -72,6 +73,14 @@ class HomeFragment : Fragment() {
             val fragment = KalkulatorFragment()
             parentFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, fragment)
+                .addToBackStack(null)
+                .commit()
+        }
+
+        val btnMenuTukang = view.findViewById<LinearLayout>(R.id.btnMenuTukang)
+        btnMenuTukang.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, PencarianTukangFragment()) // Sesuaikan R.id.fragment_container dengan ID yang dipakai btnMenuKalkulator
                 .addToBackStack(null)
                 .commit()
         }
