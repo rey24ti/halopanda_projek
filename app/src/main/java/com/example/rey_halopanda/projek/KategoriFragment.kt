@@ -8,408 +8,195 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.CheckBox
 import android.widget.EditText
-import android.widget.HorizontalScrollView
 import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.rey_halopanda.R
+import com.google.android.material.button.MaterialButton
+
+data class ProdukKategoriModel(
+    val nama: String,
+    val kategori: String,
+    val harga: Int,
+    val hargaText: String,
+    val imageUrl: String
+)
 
 class KategoriFragment : Fragment() {
 
     private lateinit var rvKategoriGrid: RecyclerView
-    private lateinit var adapter: KategoriGridAdapter
+    private var kategoriAktif = "Semua Kategori"
+    private var kataKunci = ""
 
-    private val semuaKategori = mutableListOf<KategoriGridModel>()
-    private val kategoriTampil = mutableListOf<KategoriGridModel>()
+    private val daftarProduk = listOf(
+        // Material Bangunan
+        ProdukKategoriModel("Semen Tiga Roda PCC 50 Kg", "Material Bangunan", 68000, "Rp 68.000", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500"),
+        ProdukKategoriModel("Bata Ringan Hebel 10cm (1 m³)", "Material Bangunan", 620000, "Rp 620.000", "https://images.unsplash.com/photo-1590074072786-a66914d668f1?w=500"),
+        ProdukKategoriModel("Besi Beton Ulir 10mm SNI (12m)", "Material Bangunan", 78000, "Rp 78.000", "https://images.unsplash.com/photo-1535813547-99c456a41d4a?w=500"),
+        ProdukKategoriModel("Baja Ringan Kanal C75 0.75mm", "Material Bangunan", 92000, "Rp 92.000", "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=500"),
+        ProdukKategoriModel("Pasir Cuci Bangka (1 Kijang)", "Material Bangunan", 380000, "Rp 380.000", "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=500"),
+        ProdukKategoriModel("Batu Split Cor Beton (1 m³)", "Material Bangunan", 310000, "Rp 310.000", "https://images.unsplash.com/photo-1525909002-1b05e0c869d8?w=500"),
+        ProdukKategoriModel("Semen Mortar Perekat Bata 40 Kg", "Material Bangunan", 95000, "Rp 95.000", "https://images.unsplash.com/photo-1581094288338-2314dddb7ece?w=500"),
+        ProdukKategoriModel("Pipa PVC Rucika AW 3 Inch (4m)", "Material Bangunan", 145000, "Rp 145.000", "https://images.unsplash.com/photo-1542013936693-884638332954?w=500"),
 
-    private var filterTabAktif = "Semua Kategori"
-    private var kataKunciSearch = ""
-    private var modeUrut = 0 // 0: Default, 1: Produk Terbanyak, 2: Produk Paling Sedikit
-    private var hanyaPopuler = false
+        // Peralatan & Perkakas
+        ProdukKategoriModel("Bor Listrik Tembok Impact 13mm", "Peralatan & Perkakas", 485000, "Rp 485.000", "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=500"),
+        ProdukKategoriModel("Mesin Gerinda Tangan 4 Inch", "Peralatan & Perkakas", 325000, "Rp 325.000", "https://images.unsplash.com/photo-1572981779307-38b8cabb2407?w=500"),
+        ProdukKategoriModel("Set Kunci Pas Ring 14 Pcs Chrome", "Peralatan & Perkakas", 240000, "Rp 240.000", "https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?w=500"),
+        ProdukKategoriModel("Palu Kambing Gagang Fiber 16oz", "Peralatan & Perkakas", 65000, "Rp 65.000", "https://images.unsplash.com/photo-1586864387789-628af9feed72?w=500"),
+        ProdukKategoriModel("Meteran Tukang Karet 7.5 Meter", "Peralatan & Perkakas", 38000, "Rp 38.000", "https://images.unsplash.com/photo-1581147036324-c17ac41dfa6c?w=500"),
+        ProdukKategoriModel("Waterpass Magnet Aluminium 60cm", "Peralatan & Perkakas", 85000, "Rp 85.000", "https://images.unsplash.com/photo-1530124566582-a618bc2615dc?w=500"),
+
+        // Finishing
+        ProdukKategoriModel("Cat Tembok Dulux Catylac 5 Kg", "Finishing", 165000, "Rp 165.000", "https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=500"),
+        ProdukKategoriModel("Cat Anti Bocor Aquaproof 4 Kg", "Finishing", 215000, "Rp 215.000", "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=500"),
+        ProdukKategoriModel("Keramik Lantai Granit 60x60cm (Dus)", "Finishing", 158000, "Rp 158.000", "https://images.unsplash.com/photo-1615873968403-89e068629265?w=500"),
+        ProdukKategoriModel("Kloset Duduk Monoblok Siram", "Finishing", 1250000, "Rp 1.250.000", "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=500"),
+        ProdukKategoriModel("Kran Air Wastafel Stainless 304", "Finishing", 135000, "Rp 135.000", "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=500"),
+        ProdukKategoriModel("Lampu Downlight LED Panel 12W", "Finishing", 42000, "Rp 42.000", "https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?w=500")
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? = inflater.inflate(R.layout.fragment_kategori, container, false)
+    ): View? {
+        return inflater.inflate(R.layout.fragment_kategori, container, false)
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         rvKategoriGrid = view.findViewById(R.id.rvKategoriGrid)
         val etSearch = view.findViewById<EditText>(R.id.etSearchKategori)
+        val ivSearchHeader = view.findViewById<ImageView>(R.id.ivSearchHeaderKategori)
+        val ivCartHeader = view.findViewById<ImageView>(R.id.ivCartHeaderKategori)
+        val btnMintaPenawaran = view.findViewById<MaterialButton>(R.id.btnMintaPenawaran)
 
-        // Klik Ikon Keranjang di Pojok Kanan Atas
-        view.findViewById<View>(R.id.ivCartHeaderKategori)?.setOnClickListener {
-            bukaKeranjang()
-        }
+        val tabSemua = view.findViewById<TextView>(R.id.tabSemuaKategori)
+        val tabMaterial = view.findViewById<TextView>(R.id.tabMaterialBangunan)
+        val tabPeralatan = view.findViewById<TextView>(R.id.tabPeralatanPerkakas)
+        val tabFinishing = view.findViewById<TextView>(R.id.tabFinishing)
 
-        // Klik Ikon Search di Pojok Kanan Atas
-        view.findViewById<View>(R.id.ivSearchHeaderKategori)?.setOnClickListener {
-            bukaPencarianGlobal()
-        }
+        val daftarTab = listOf(tabSemua, tabMaterial, tabPeralatan, tabFinishing)
 
-        // 1. Setup Data & RecyclerView
-        siapkanDataKategori()
         rvKategoriGrid.layoutManager = GridLayoutManager(requireContext(), 2)
-        adapter = KategoriGridAdapter(kategoriTampil)
-        rvKategoriGrid.adapter = adapter
 
-        // 2. Fitur Search Real-Time & Enter
+        // Klik tab kategori
+        daftarTab.forEach { tab ->
+            tab.setOnClickListener {
+                kategoriAktif = tab.text.toString()
+                updateTampilanTab(daftarTab, tab)
+                filterProduk()
+            }
+        }
+
+        // Pencarian real-time
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                kataKunciSearch = s?.toString()?.trim() ?: ""
-                terapkanFilter()
+                kataKunci = s?.toString()?.trim() ?: ""
+                filterProduk()
             }
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        etSearch.setOnEditorActionListener { _, _, _ ->
-            kataKunciSearch = etSearch.text.toString().trim()
-            terapkanFilter()
-            true
+        // Ikon Search Header
+        ivSearchHeader.setOnClickListener {
+            etSearch.requestFocus()
         }
 
-        // 3. Hubungkan Ikon Header (Search, Keranjang) & Ikon Filter di dalam Search Bar
-        setupTombolHeaderDanFilter(view, etSearch)
-
-        // 4. Hubungkan Tombol Tab Filter di bawah Search Bar (Semua Kategori, Material Bangunan, Peralatan, dll)
-        setupTabFilterHorizontal(view)
-
-        // 5. Tombol Penawaran Proyek
-        view.findViewById<View>(R.id.btnMintaPenawaran)?.setOnClickListener {
+        // Ikon Keranjang Header -> Buka KeranjangFragment
+        ivCartHeader.setOnClickListener {
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, GrosirFragment())
+                .replace(R.id.fragment_container, KeranjangFragment())
                 .addToBackStack(null)
                 .commit()
         }
-    }
 
-    private fun setupTombolHeaderDanFilter(rootView: View, etSearch: EditText) {
-        val ivCart = findViewByPossibleIds(rootView, "ivCart", "ivCartKategori", "btnCart", "btnKeranjang", "ivCartHeaderKategori")
-        val ivSearchTop = findViewByPossibleIds(rootView, "ivSearch", "ivSearchTop", "btnSearchKategori", "ivSearchHeaderKategori")
-        val ivFilter = findViewByPossibleIds(rootView, "ivFilter", "ivFilterKategori", "btnFilter", "btnFilterKategori")
-
-        ivCart?.setOnClickListener { bukaKeranjang() }
-        ivSearchTop?.setOnClickListener { bukaPencarianGlobal() }
-        ivFilter?.setOnClickListener { tampilkanDialogFilter() }
-
-        // Deteksi otomatis ikon Filter di sebelah kanan EditText Search
-        val parentSearch = etSearch.parent as? ViewGroup
-        if (parentSearch != null && ivFilter == null) {
-            for (i in 0 until parentSearch.childCount) {
-                val child = parentSearch.getChildAt(i)
-                if (child is ImageView && i > parentSearch.indexOfChild(etSearch)) {
-                    child.setOnClickListener { tampilkanDialogFilter() }
+        // Tombol Minta Penawaran Proyek
+        btnMintaPenawaran.setOnClickListener {
+            AlertDialog.Builder(requireContext())
+                .setTitle("Pengadaan Skala Proyek")
+                .setMessage("Tim Grosir & Kontraktor HaloPanda siap membantu menyiapkan penawaran harga khusus untuk kebutuhan RAB proyek Anda.")
+                .setPositiveButton("Hubungi Tim Proyek") { _, _ ->
+                    Toast.makeText(requireContext(), "Permintaan penawaran diteruskan ke Tim Grosir HaloPanda!", Toast.LENGTH_LONG).show()
                 }
-            }
+                .setNegativeButton("Tutup", null)
+                .show()
         }
 
-        // Deteksi otomatis 2 ikon di pojok kanan atas sejajar judul "Kategori"
-        if (ivCart == null || ivSearchTop == null) {
-            val headerIcons = mutableListOf<ImageView>()
-            kumpulkanIkonHeader(rootView, etSearch, headerIcons)
-            if (headerIcons.size >= 2) {
-                headerIcons[headerIcons.size - 2].setOnClickListener { bukaPencarianGlobal() }
-                headerIcons[headerIcons.size - 1].setOnClickListener { bukaKeranjang() }
-            } else if (headerIcons.size == 1) {
-                headerIcons[0].setOnClickListener { bukaKeranjang() }
-            }
-        }
+        filterProduk()
     }
 
-    private fun kumpulkanIkonHeader(view: View, batasBawah: View, hasil: MutableList<ImageView>) {
-        if (view == batasBawah) return
-        if (view is ImageView && view.id != R.id.ivKatGrid) {
-            hasil.add(view)
-        } else if (view is ViewGroup && view !is RecyclerView && view !is HorizontalScrollView) {
-            for (i in 0 until view.childCount) {
-                val child = view.getChildAt(i)
-                if (child == batasBawah || (child is ViewGroup && child.findViewById<View>(R.id.etSearchKategori) != null)) {
-                    break
-                }
-                kumpulkanIkonHeader(child, batasBawah, hasil)
-            }
-        }
-    }
-
-    private fun setupTabFilterHorizontal(rootView: View) {
-        val hsv = cariHorizontalScrollView(rootView) ?: return
-        val containerTab = hsv.getChildAt(0) as? ViewGroup ?: return
-
-        val daftarTabView = mutableListOf<TextView>()
-        for (i in 0 until containerTab.childCount) {
-            val child = containerTab.getChildAt(i)
-            val tv = when (child) {
-                is TextView -> child
-                is ViewGroup -> cariTextViewPertama(child)
-                else -> null
-            }
-            if (tv != null) {
-                daftarTabView.add(tv)
-                child.setOnClickListener {
-                    filterTabAktif = tv.text.toString().trim()
-                    updateTampilanTab(daftarTabView, tv)
-                    terapkanFilter()
-                }
-            }
-        }
-    }
-
-    private fun updateTampilanTab(semuaTab: List<TextView>, tabTerpilih: TextView) {
-        semuaTab.forEach { tv ->
-            val targetBg = if (tv.parent is ViewGroup && tv.parent !is LinearLayout) tv.parent as View else tv
-            if (tv == tabTerpilih) {
-                targetBg.setBackgroundColor(Color.parseColor("#0D47A1"))
-                tv.setTextColor(Color.WHITE)
+    private fun updateTampilanTab(semuaTab: List<TextView>, tabDipilih: TextView) {
+        semuaTab.forEach { tab ->
+            if (tab == tabDipilih) {
+                tab.setBackgroundColor(Color.parseColor("#0D47A1"))
+                tab.setTextColor(Color.WHITE)
             } else {
-                targetBg.setBackgroundColor(Color.WHITE)
-                tv.setTextColor(Color.parseColor("#212121"))
+                tab.setBackgroundColor(Color.WHITE)
+                tab.setTextColor(Color.parseColor("#424242"))
             }
         }
     }
 
-    private fun bukaKeranjang() {
-        parentFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, KeranjangFragment())
-            .addToBackStack(null)
-            .commit()
+    private fun filterProduk() {
+        val hasil = daftarProduk.filter { item ->
+            val cocokKategori = kategoriAktif.equals("Semua Kategori", true) ||
+                    item.kategori.equals(kategoriAktif, true)
+            val cocokSearch = kataKunci.isEmpty() ||
+                    item.nama.contains(kataKunci, true) ||
+                    item.kategori.contains(kataKunci, true)
+            cocokKategori && cocokSearch
+        }
+        rvKategoriGrid.adapter = ProdukKategoriAdapter(hasil)
     }
 
-    private fun bukaPencarianGlobal() {
-        parentFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, PencarianFragment())
-            .addToBackStack(null)
-            .commit()
-    }
+    inner class ProdukKategoriAdapter(private val list: List<ProdukKategoriModel>) :
+        RecyclerView.Adapter<ProdukKategoriAdapter.ProdukViewHolder>() {
 
-    // Pop-up Filter Mandiri (Tanpa butuh file eksternal)
-    private fun tampilkanDialogFilter() {
-        val layout = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(56, 32, 56, 16)
+        inner class ProdukViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+            val ivGambar: ImageView = view.findViewById(R.id.ivGambarProdukKategori)
+            val tvBadge: TextView = view.findViewById(R.id.tvBadgeKategoriItem)
+            val tvNama: TextView = view.findViewById(R.id.tvNamaProdukKategori)
+            val tvHarga: TextView = view.findViewById(R.id.tvHargaProdukKategori)
+            val btnTambah: MaterialButton = view.findViewById(R.id.btnTambahKeranjangKategori)
         }
 
-        val tvLabelUrut = TextView(requireContext()).apply {
-            text = "Urutkan Kategori:"
-            textSize = 14f
-            setTextColor(Color.parseColor("#212121"))
-            setPadding(0, 0, 0, 12)
-        }
-
-        val radioGroup = RadioGroup(requireContext())
-        val rbDefault = RadioButton(requireContext()).apply { text = "Paling Sesuai (Default)"; id = 100 }
-        val rbTerbanyak = RadioButton(requireContext()).apply { text = "Jumlah Produk Terbanyak"; id = 101 }
-        val rbTersedikit = RadioButton(requireContext()).apply { text = "Jumlah Produk Paling Sedikit"; id = 102 }
-
-        radioGroup.addView(rbDefault)
-        radioGroup.addView(rbTerbanyak)
-        radioGroup.addView(rbTersedikit)
-
-        when (modeUrut) {
-            1 -> rbTerbanyak.isChecked = true
-            2 -> rbTersedikit.isChecked = true
-            else -> rbDefault.isChecked = true
-        }
-
-        val cbPopuler = CheckBox(requireContext()).apply {
-            text = "Hanya Kategori Stok Melimpah (> 100 Produk)"
-            isChecked = hanyaPopuler
-            setPadding(0, 20, 0, 0)
-        }
-
-        layout.addView(tvLabelUrut)
-        layout.addView(radioGroup)
-        layout.addView(cbPopuler)
-
-        AlertDialog.Builder(requireContext())
-            .setTitle("Filter & Urutkan Kategori")
-            .setView(layout)
-            .setPositiveButton("Terapkan") { _, _ ->
-                modeUrut = when (radioGroup.checkedRadioButtonId) {
-                    101 -> 1
-                    102 -> 2
-                    else -> 0
-                }
-                hanyaPopuler = cbPopuler.isChecked
-                terapkanFilter()
-                Toast.makeText(requireContext(), "Filter diterapkan!", Toast.LENGTH_SHORT).show()
-            }
-            .setNeutralButton("Reset") { _, _ ->
-                modeUrut = 0
-                hanyaPopuler = false
-                terapkanFilter()
-                Toast.makeText(requireContext(), "Filter direset", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Batal", null)
-            .show()
-    }
-
-    private fun siapkanDataKategori() {
-        val daftarNamaKategori = listOf(
-            "Semen Portland", "Semen Mortar Instan", "Besi Beton Ulir 8mm", "Besi Beton Ulir 10mm",
-            "Besi Beton Ulir 12mm", "Besi Beton Polos 6mm", "Baja Ringan C75", "Baja Ringan C100",
-            "Bata Merah Tradisional", "Bata Ringan Hebel", "Paving Block K200", "Paving Block K300",
-            "Cat Tembok Interior", "Cat Tembok Eksterior", "Cat Minyak Kayu", "Pelapis Anti Bocor",
-            "Keramik Lantai 30x30", "Keramik Lantai 40x40", "Granit 60x60", "Kayu Meranti",
-            "Kayu Kamper", "Triplek 4mm", "Triplek 9mm", "Multiplek 12mm",
-            "Genteng Beton", "Genteng Metal", "Spandek Gelombang", "Pipa PVC 1/2 inch",
-            "Pipa PVC 3/4 inch", "Pipa PVC 1 inch", "Pipa PVC 2 inch", "Kran Air Stainless",
-            "Closet Duduk Monoblok", "Wastafel Kaki", "Shower Head", "Bor Listrik Tangan",
-            "Gergaji Mesin", "Gerinda Tangan", "Las Listrik Inverter", "Kompresor Angin",
-            "Kabel NYM 2x1.5", "Kabel NYM 2x2.5", "Saklar & Stop Kontak", "Lampu LED Bulb",
-            "Lampu Downlight", "Paku Beton & Dynabolt", "Baut, Mur & Ring", "Lem & Perekat Konstruksi",
-            "Alat Pelindung Diri (APD)", "Perkakas Tangan (Obeng, Palu)"
-        )
-
-        semuaKategori.clear()
-        for (i in 1..50) {
-            val nama = daftarNamaKategori.getOrNull(i - 1) ?: "Kategori Bangunan $i"
-            val jumlahProduk = 20 + (i * 7) % 250
-            val kelompok = tentukanKelompok(nama)
-
-            semuaKategori.add(
-                KategoriGridModel(
-                    nama = nama,
-                    gambar = android.R.drawable.ic_menu_gallery,
-                    jumlah = "$jumlahProduk Produk",
-                    jumlahAngka = jumlahProduk,
-                    kelompok = kelompok
-                )
-            )
-        }
-        kategoriTampil.clear()
-        kategoriTampil.addAll(semuaKategori)
-    }
-
-    private fun tentukanKelompok(nama: String): String {
-        val lower = nama.lowercase()
-        return when {
-            lower.contains("bor") || lower.contains("gergaji") || lower.contains("gerinda") ||
-                    lower.contains("las") || lower.contains("kompresor") || lower.contains("apd") ||
-                    lower.contains("perkakas") || lower.contains("paku") || lower.contains("baut") -> "Peralatan"
-
-            lower.contains("pipa") || lower.contains("kran") || lower.contains("closet") ||
-                    lower.contains("wastafel") || lower.contains("shower") || lower.contains("kabel") ||
-                    lower.contains("saklar") || lower.contains("lampu") -> "Pipa & Listrik"
-
-            else -> "Material Bangunan"
-        }
-    }
-
-    private fun terapkanFilter() {
-        var hasil = semuaKategori.filter { item ->
-            val cocokTab = when {
-                filterTabAktif.contains("Semua", ignoreCase = true) -> true
-                filterTabAktif.contains("Material", ignoreCase = true) -> item.kelompok == "Material Bangunan"
-                filterTabAktif.contains("Peralatan", ignoreCase = true) -> item.kelompok == "Peralatan"
-                else -> item.kelompok == "Pipa & Listrik" || item.kelompok.contains(filterTabAktif, true)
-            }
-            val cocokSearch = kataKunciSearch.isEmpty() ||
-                    item.nama.contains(kataKunciSearch, ignoreCase = true)
-            val cocokPopuler = !hanyaPopuler || item.jumlahAngka > 100
-
-            cocokTab && cocokSearch && cocokPopuler
-        }
-
-        hasil = when (modeUrut) {
-            1 -> hasil.sortedByDescending { it.jumlahAngka }
-            2 -> hasil.sortedBy { it.jumlahAngka }
-            else -> hasil
-        }
-
-        kategoriTampil.clear()
-        kategoriTampil.addAll(hasil)
-        adapter.notifyDataSetChanged()
-    }
-
-    private fun findViewByPossibleIds(root: View, vararg names: String): View? {
-        for (name in names) {
-            val resId = resources.getIdentifier(name, "id", requireContext().packageName)
-            if (resId != 0) {
-                val v = root.findViewById<View>(resId)
-                if (v != null) return v
-            }
-        }
-        return null
-    }
-
-    private fun cariHorizontalScrollView(view: View): HorizontalScrollView? {
-        if (view is HorizontalScrollView) return view
-        if (view is ViewGroup) {
-            for (i in 0 until view.childCount) {
-                val found = cariHorizontalScrollView(view.getChildAt(i))
-                if (found != null) return found
-            }
-        }
-        return null
-    }
-
-    private fun cariTextViewPertama(view: View): TextView? {
-        if (view is TextView) return view
-        if (view is ViewGroup) {
-            for (i in 0 until view.childCount) {
-                val found = cariTextViewPertama(view.getChildAt(i))
-                if (found != null) return found
-            }
-        }
-        return null
-    }
-
-    data class KategoriGridModel(
-        val nama: String,
-        val gambar: Int,
-        val jumlah: String,
-        val jumlahAngka: Int,
-        val kelompok: String
-    )
-
-    inner class KategoriGridAdapter(
-        private val list: List<KategoriGridModel>
-    ) : RecyclerView.Adapter<KategoriGridVH>() {
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): KategoriGridVH {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProdukViewHolder {
             val v = LayoutInflater.from(parent.context)
                 .inflate(R.layout.item_kategori_grid, parent, false)
-            return KategoriGridVH(v)
+            return ProdukViewHolder(v)
         }
 
-        override fun onBindViewHolder(holder: KategoriGridVH, position: Int) {
-            holder.bind(list[position])
-        }
+        override fun onBindViewHolder(holder: ProdukViewHolder, position: Int) {
+            val produk = list[position]
+            holder.tvBadge.text = produk.kategori
+            holder.tvNama.text = produk.nama
+            holder.tvHarga.text = produk.hargaText
 
-        override fun getItemCount() = list.size
-    }
+            // Memuat gambar produk menggunakan Glide
+            Glide.with(holder.itemView.context)
+                .load(produk.imageUrl)
+                .placeholder(R.drawable.banner_promo)
+                .error(R.drawable.banner_promo)
+                .centerCrop()
+                .into(holder.ivGambar)
 
-    inner class KategoriGridVH(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val ivKat: ImageView = itemView.findViewById(R.id.ivKatGrid)
-        private val tvNama: TextView = itemView.findViewById(R.id.tvNamaKatGrid)
-        private val tvJumlah: TextView = itemView.findViewById(R.id.tvJumlahKatGrid)
-        private val tvLihat: TextView = itemView.findViewById(R.id.tvLihatKatGrid)
-
-        fun bind(data: KategoriGridModel) {
-            ivKat.setImageResource(data.gambar)
-            tvNama.text = data.nama
-            tvJumlah.text = data.jumlah
-
-            val aksiBukaKategori = View.OnClickListener {
-                parentFragmentManager.beginTransaction()
-                    .replace(R.id.fragment_container, PencarianFragment())
-                    .addToBackStack(null)
-                    .commit()
-                Toast.makeText(requireContext(), "Menampilkan: ${data.nama}", Toast.LENGTH_SHORT).show()
+            holder.btnTambah.setOnClickListener {
+                Toast.makeText(
+                    requireContext(),
+                    "${produk.nama} ditambahkan ke keranjang",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
-
-            itemView.setOnClickListener(aksiBukaKategori)
-            tvLihat.setOnClickListener(aksiBukaKategori)
         }
+
+        override fun getItemCount(): Int = list.size
     }
 }

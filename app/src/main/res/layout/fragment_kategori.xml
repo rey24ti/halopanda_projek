@@ -13,13 +13,13 @@
         android:orientation="vertical"
         android:padding="12dp">
 
-
+        <!-- HEADER ATAS -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+            android:orientation="horizontal">
 
             <TextView
                 android:layout_width="0dp"
@@ -29,7 +29,6 @@
                 android:textColor="#212121"
                 android:textSize="18sp"
                 android:textStyle="bold" />
-
 
             <!-- Ikon Search di Header Kanan Atas -->
             <ImageView
@@ -53,7 +52,7 @@
                 android:src="@drawable/ic_cart" />
         </LinearLayout>
 
-
+        <!-- KOLOM PENCARIAN & FILTER -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="40dp"
@@ -63,13 +62,11 @@
             android:orientation="horizontal"
             android:paddingHorizontal="12dp">
 
-
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:src="@drawable/ic_search"
                 app:tint="#212121" />
-
 
             <EditText
                 android:id="@+id/etSearchKategori"
@@ -78,19 +75,24 @@
                 android:layout_weight="1"
                 android:background="@null"
                 android:hint="Cari kategori material bangunan..."
+                android:inputType="text"
                 android:paddingStart="8dp"
                 android:textColor="#000000"
                 android:textColorHint="#757575"
                 android:textSize="13sp" />
 
             <ImageView
+                android:id="@+id/ivFilterKategori"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
                 android:src="@drawable/ic_filter"
                 app:tint="#212121" />
         </LinearLayout>
 
-
+        <!-- TAB FILTER KATEGORI HORIZONTAL -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -102,44 +104,55 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-
                 <TextView
+                    android:id="@+id/tabSemuaKategori"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
                     android:background="#0D47A1"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="16dp"
                     android:paddingVertical="8dp"
                     android:text="Semua Kategori"
                     android:textColor="#FFFFFF"
-                    android:textSize="12sp"
-                    android:layout_marginEnd="8dp" />
+                    android:textSize="12sp" />
 
                 <TextView
+                    android:id="@+id/tabMaterialBangunan"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
                     android:background="#FFFFFF"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="16dp"
                     android:paddingVertical="8dp"
                     android:text="Material Bangunan"
                     android:textColor="#424242"
-                    android:textSize="12sp"
-                    android:layout_marginEnd="8dp" />
+                    android:textSize="12sp" />
 
                 <TextView
+                    android:id="@+id/tabPeralatanPerkakas"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
                     android:background="#FFFFFF"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="16dp"
                     android:paddingVertical="8dp"
                     android:text="Peralatan &amp; Perkakas"
                     android:textColor="#424242"
-                    android:textSize="12sp"
-                    android:layout_marginEnd="8dp" />
+                    android:textSize="12sp" />
 
                 <TextView
+                    android:id="@+id/tabFinishing"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="#FFFFFF"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="16dp"
                     android:paddingVertical="8dp"
                     android:text="Finishing"
@@ -148,39 +161,40 @@
             </LinearLayout>
         </HorizontalScrollView>
 
+        <!-- GRID DAFTAR PRODUK & GAMBAR -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvKategoriGrid"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
+            android:nestedScrollingEnabled="false"
             app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
             app:spanCount="2"
             tools:itemCount="10"
             tools:listitem="@layout/item_kategori_grid" />
 
-
+        <!-- BANNER PENGADAAN SKALA PROYEK -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="20dp"
+            app:cardBackgroundColor="#E3F2FD"
             app:cardCornerRadius="12dp"
-            app:cardElevation="2dp"
-            app:cardBackgroundColor="#E3F2FD">
+            app:cardElevation="2dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="16dp"
-                android:gravity="center_vertical">
-
+                android:padding="16dp">
 
                 <ImageView
                     android:layout_width="40dp"
                     android:layout_height="40dp"
+                    android:layout_marginEnd="12dp"
                     android:src="@drawable/ic_profile"
-                    app:tint="#0D47A1"
-                    android:layout_marginEnd="12dp"/>
+                    app:tint="#0D47A1" />
 
                 <LinearLayout
                     android:layout_width="0dp"
