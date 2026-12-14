@@ -104,6 +104,14 @@ class HomeFragment : Fragment() {
                 .addToBackStack(null)
                 .commit()
         }
+        val btnMenuGrosir = view.findViewById<View>(R.id.btnMenuGrosir)
+        btnMenuGrosir.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, GrosirFragment())
+                .addToBackStack(null)
+                .commit()
+        }
+
 
         // Setup RecyclerViews
         setupKategori()
