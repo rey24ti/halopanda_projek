@@ -310,9 +310,12 @@
                     app:strokeWidth="0dp">
 
                     <LinearLayout
-                        android:id="@+id/btnMenuBengkel"
+                        android:id="@+id/btnMenuSewaTruk"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="12dp">
@@ -320,13 +323,14 @@
                         <ImageView
                             android:layout_width="36dp"
                             android:layout_height="36dp"
-                            android:src="@drawable/ic_location"
+                            android:src="@drawable/ic_truck"
                             app:tint="#0D47A1" />
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="Terhubung&#10;Bengkel"
+                            android:text="Sewa&#10;Truk"
                             android:textAlignment="center"
                             android:textColor="#424242"
                             android:textSize="11sp"

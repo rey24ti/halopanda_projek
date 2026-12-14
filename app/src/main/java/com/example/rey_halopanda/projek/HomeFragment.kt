@@ -85,6 +85,15 @@ class HomeFragment : Fragment() {
                 .commit()
         }
 
+        val btnMenuSewaTruk = view.findViewById<LinearLayout>(R.id.btnMenuSewaTruk)
+        btnMenuSewaTruk.setOnClickListener {
+            // Pindah ke SewaTrukFragment
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, SewaTrukFragment()) // Sesuaikan ID container Anda
+                .addToBackStack(null)
+                .commit()
+        }
+
         // Setup RecyclerViews
         setupKategori()
         setupFlashSale()
