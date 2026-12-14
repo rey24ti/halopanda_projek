@@ -10,13 +10,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentManager
 import com.example.rey_halopanda.R
 import com.example.rey_halopanda.databinding.FragmentPembayaranBinding
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 
@@ -24,6 +20,7 @@ class PembayaranFragment : Fragment() {
 
     private var _binding: FragmentPembayaranBinding? = null
     private val binding get() = _binding!!
+    private var totalTagihan: String = "Rp 0"
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -36,7 +33,7 @@ class PembayaranFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         // 1. Terima Total Tagihan dari CheckoutFragment
-        val totalTagihan = arguments?.getString("EXTRA_TOTAL_TAGIHAN") ?: "Rp 0"
+        totalTagihan = arguments?.getString("EXTRA_TOTAL_TAGIHAN") ?: "Rp 0"
         binding.tvTotalTagihan.text = totalTagihan
 
         // Tombol Back
@@ -46,14 +43,12 @@ class PembayaranFragment : Fragment() {
 
         // Logika Switch Metode Pembayaran
         binding.rgMetodeBayar.setOnCheckedChangeListener { _, checkedId ->
-            // Sembunyikan semua layout terlebih dahulu
             binding.layoutVA.visibility = View.GONE
             binding.layoutQRIS.visibility = View.GONE
             binding.layoutCOD.visibility = View.GONE
             binding.layoutTempo.visibility = View.GONE
             binding.layoutManual.visibility = View.GONE
 
-            // Tampilkan layout yang sesuai
             when (checkedId) {
                 binding.rbVA.id -> {
                     binding.layoutVA.visibility = View.VISIBLE
@@ -87,14 +82,50 @@ class PembayaranFragment : Fragment() {
             Toast.makeText(requireContext(), "Nomor VA berhasil disalin!", Toast.LENGTH_SHORT).show()
         }
 
-        // Tombol Konfirmasi
+        // Tombol Konfirmasi Bayar -> Pindah ke PesananSuksesFragment
         binding.btnKonfirmasiBayar.setOnClickListener {
-            if (binding.rgMetodeBayar.checkedRadioButtonId == -1) {
+            val checkedId = binding.rgMetodeBayar.checkedRadioButtonId
+            if (checkedId == -1) {
                 Toast.makeText(requireContext(), "Pilih metode pembayaran terlebih dahulu", Toast.LENGTH_SHORT).show()
             } else {
-                tampilkanDialogSukses()
+                val namaMetode = when (checkedId) {
+                    binding.rbVA.id -> "Transfer Virtual Account"
+                    binding.rbQRIS.id -> "QRIS Instan"
+                    binding.rbCOD.id -> "Bayar di Tempat (COD)"
+                    binding.rbTempo.id -> "Limit Tempo Proyek"
+                    binding.rbManual.id -> "Transfer Bank Manual"
+                    else -> "Pembayaran Online"
+                }
+                bukaHalamanSukses(namaMetode)
             }
         }
+    }
+
+    private fun bukaHalamanSukses(metodeBayar: String) {
+        // Hitung jumlah item di keranjang sebelum dikosongkan
+        val jumlahItem = CartManager.daftarKeranjang.size
+        val ringkasanPesanan = if (jumlahItem > 0) {
+            "Pesanan Material ($jumlahItem Item)"
+        } else {
+            "Pesanan Material Konstruksi"
+        }
+
+        // Kosongkan keranjang karena transaksi selesai
+        CartManager.daftarKeranjang.clear()
+
+        // Siapkan PesananSuksesFragment dengan data transaksi
+        val fragmentSukses = PesananSuksesFragment.newInstance(
+            orderId = "#ORD-${System.currentTimeMillis().toString().takeLast(6)}",
+            namaPesanan = ringkasanPesanan,
+            metodeBayar = metodeBayar,
+            totalBayar = totalTagihan
+        )
+
+        // Pindah ke PesananSuksesFragment
+        val containerId = (requireView().parent as ViewGroup).id
+        parentFragmentManager.beginTransaction()
+            .replace(containerId, fragmentSukses)
+            .commit()
     }
 
     private fun generateQrisCode(totalTagihan: String) {
@@ -115,29 +146,6 @@ class PembayaranFragment : Fragment() {
             e.printStackTrace()
             Toast.makeText(requireContext(), "Gagal membuat QRIS: ${e.message}", Toast.LENGTH_SHORT).show()
         }
-    }
-
-    private fun tampilkanDialogSukses() {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Pesanan Berhasil")
-            .setMessage("Pembayaran Anda sedang diproses oleh sistem.")
-            .setIcon(android.R.drawable.ic_dialog_info)
-            .setPositiveButton("Kembali ke Beranda") { dialog, _ ->
-                dialog.dismiss()
-
-                // 2. Kosongkan Keranjang karena transaksi selesai
-                CartManager.daftarKeranjang.clear()
-
-                // 3. Kembali ke Halaman Utama (Home)
-                val activity = requireActivity() as AppCompatActivity
-                val bottomNav = activity.findViewById<BottomNavigationView>(R.id.bottomNav)
-                bottomNav.selectedItemId = R.id.nav_home // Pindah ke tab Home
-
-                // Hapus history fragment agar tidak bisa back ke halaman pembayaran
-                parentFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-            }
-            .setCancelable(false)
-            .show()
     }
 
     override fun onDestroyView() {
