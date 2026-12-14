@@ -16,7 +16,6 @@ class beradaActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_berada)
 
-
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
@@ -25,7 +24,6 @@ class beradaActivity : AppCompatActivity() {
 
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNav)
 
-
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, HomeFragment())
@@ -33,13 +31,12 @@ class beradaActivity : AppCompatActivity() {
             bottomNav.selectedItemId = R.id.nav_home
         }
 
-
         bottomNav.setOnItemSelectedListener { item ->
             val fragment: Fragment = when (item.itemId) {
                 R.id.nav_home      -> HomeFragment()
                 R.id.nav_kategori  -> KategoriFragment()
                 R.id.nav_transaksi -> TransaksiFragment()
-                R.id.nav_camera    -> CameraCaptureFragment()
+                R.id.nav_chat      -> ChatFragment()
                 R.id.nav_akun      -> ProfilDeveloperFragment()
                 else -> HomeFragment()
             }
