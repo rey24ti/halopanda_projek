@@ -97,6 +97,14 @@ class HomeFragment : Fragment() {
                 .commit()
         }
 
+        val btnKlaim = view.findViewById<View>(R.id.btnKlaim)
+        btnKlaim.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, PromoFragment())
+                .addToBackStack(null)
+                .commit()
+        }
+
         // Setup RecyclerViews
         setupKategori()
         setupFlashSale()
