@@ -5,10 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.example.rey_halopanda.R
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -51,15 +52,26 @@ class PesananSuksesFragment : Fragment() {
         tvWaktuBayar.text = waktuSekarang
         tvTotalBayar.text = totalBayar
 
-        // Tombol kembali ke halaman Beranda utama (menghapus tumpukan backstack checkout)
+        // Tombol kembali ke halaman Beranda utama
         btnKembaliBeranda.setOnClickListener {
+            val activity = requireActivity() as AppCompatActivity
+            val bottomNav = activity.findViewById<BottomNavigationView>(R.id.bottomNav)
+            bottomNav?.selectedItemId = R.id.nav_home
+
             parentFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         }
 
-        // Tombol lihat status pesanan
+        // Tombol lihat status pesanan -> Buka LacakPesananFragment
         btnLihatPesanan.setOnClickListener {
-            Toast.makeText(requireContext(), "Membuka rincian status $orderId", Toast.LENGTH_SHORT).show()
-            // TODO: Arahkan ke Fragment Riwayat / Detail Pesanan jika sudah ada
+            val fragmentLacak = LacakPesananFragment.newInstance(
+                orderId = orderId,
+                namaPesanan = namaPesanan
+            )
+            val containerId = (requireView().parent as ViewGroup).id
+            parentFragmentManager.beginTransaction()
+                .replace(containerId, fragmentLacak)
+                .addToBackStack(null)
+                .commit()
         }
     }
 
