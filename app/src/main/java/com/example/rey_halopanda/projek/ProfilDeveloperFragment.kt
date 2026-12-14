@@ -20,6 +20,11 @@ class ProfilDeveloperFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Tombol ikon di pojok kanan atas untuk membuka Onboard Screen (3 Halaman)
+        view.findViewById<View>(R.id.btnInfoOnboard)?.setOnClickListener {
+            val intent = Intent(requireContext(), OnboardActivity::class.java)
+            startActivity(intent)
+        }
 
         view.findViewById<View>(R.id.btnGithub).setOnClickListener {
             openUrl("https://github.com/rey24ti")
@@ -34,13 +39,11 @@ class ProfilDeveloperFragment : Fragment() {
         }
     }
 
-
     private fun openUrl(url: String) {
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             startActivity(intent)
         } catch (e: Exception) {
-
             Toast.makeText(requireContext(), "Tidak dapat membuka link: $url", Toast.LENGTH_SHORT).show()
         }
     }

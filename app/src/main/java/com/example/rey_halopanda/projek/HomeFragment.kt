@@ -112,6 +112,14 @@ class HomeFragment : Fragment() {
                 .commit()
         }
 
+        val btnMenuBlog = view.findViewById<View>(R.id.btnMenuBlog)
+        btnMenuBlog.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, BlogFragment())
+                .addToBackStack(null)
+                .commit()
+        }
+
 
         // Setup RecyclerViews
         setupKategori()

@@ -96,9 +96,12 @@ dependencies {
 
     // Kotlin Serialization JSON (Untuk parsing data dari/ke database)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+
 
     // === TESTING ===
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
+
 }
