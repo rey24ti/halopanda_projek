@@ -71,7 +71,10 @@ class HomeFragment : Fragment() {
         }
 
         ivNotif.setOnClickListener {
-            Toast.makeText(requireContext(), "Buka Notifikasi", Toast.LENGTH_SHORT).show()
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, NotifikasiFragment())
+                .addToBackStack(null)
+                .commit()
         }
 
         btnMenuKalkulator.setOnClickListener {
@@ -104,6 +107,7 @@ class HomeFragment : Fragment() {
                 .addToBackStack(null)
                 .commit()
         }
+
         val btnMenuGrosir = view.findViewById<View>(R.id.btnMenuGrosir)
         btnMenuGrosir.setOnClickListener {
             parentFragmentManager.beginTransaction()
@@ -119,7 +123,6 @@ class HomeFragment : Fragment() {
                 .addToBackStack(null)
                 .commit()
         }
-
 
         // Setup RecyclerViews
         setupKategori()

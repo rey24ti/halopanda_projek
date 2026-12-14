@@ -35,7 +35,6 @@ class beradaActivity : AppCompatActivity() {
             val fragment: Fragment = when (item.itemId) {
                 R.id.nav_home      -> HomeFragment()
                 R.id.nav_kategori  -> KategoriFragment()
-                R.id.nav_transaksi -> TransaksiFragment()
                 R.id.nav_chat      -> ChatFragment()
                 R.id.nav_akun      -> ProfilDeveloperFragment()
                 else -> HomeFragment()
